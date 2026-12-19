@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>XNOVA</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    overflow: hidden;
+    touch-action: none;
+    -ms-touch-action: none;
+    overscroll-behavior: none;
+    -webkit-touch-callout: none;
+    -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #070000; color: #f0dede;
+  }
+  .app { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: #070000; overflow: hidden; }
+
+  #bgLayer {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    opacity: 1; z-index: 0; pointer-events: none;
+    filter: saturate(1.9) contrast(1.25) brightness(0.85);
+  }
+  #bgLayer::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(7,0,0,0.18), rgba(7,0,0,0.38));
+  }
+
+  #loginPage {
+    position: absolute; inset: 0; background: rgba(7,0,0,0.86);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px 22px; z-index: 100; transition: opacity 0.3s ease;
+  }
+  #loginPage.hide { opacity: 0; pointer-events: none; }
+  .lg-logo {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: linear-gradient(135deg, #ff2a2a, #7a0000);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 28px; color: #fff;
+    border: 1px solid #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.9), 0 0 10px rgba(255,255,255,0.85), 0 0 22px rgba(255,42,42,0.9), 0 0 44px rgba(255,42,42,0.55);
+    text-shadow: 0 0 10px #fff, 0 0 20px #ff2a2a;
+    margin-bottom: 14px; overflow: hidden;
+    background-size: cover; background-position: center;
+  }
+  .lg-title {
+    font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #ff2a2a;
+    text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a, 0 0 24px rgba(255,42,42,0.9), 0 0 40px rgba(255,42,42,0.6);
+    margin-bottom: 4px;
+  }
+  .lg-sub {
+    font-size: 11px; color: #ff7a7a; letter-spacing: 1.5px;
+    text-shadow: 0 0 6px rgba(255,255,255,0.8), 0 0 12px rgba(255,42,42,0.8);
+    margin-bottom: 24px;
+  }
+  .lg-card {
+    width: 100%; max-width: 340px;
+    background: rgba(15,0,0,0.92);
+    border: 1px solid #ff2a2a; border-radius: 18px;
+    padding: 20px 16px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px rgba(255,255,255,0.75), 0 0 22px rgba(255,42,42,0.85), 0 0 40px rgba(255,42,42,0.45);
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 10px; letter-spacing: 1.2px; color: #ff9a9a; font-weight: 800; text-transform: uppercase;
+    text-shadow: 0 0 5px #fff, 0 0 10px rgba(255,42,42,0.9);
+  }
+  .field input {
+    width: 100%; padding: 13px 14px; font-size: 14px;
+    border-radius: 11px; border: 1px solid #ff2a2a;
+    background: #140000; color: #fff; outline: none;
+    -webkit-user-select: text; user-select: text;
+    text-shadow: 0 0 4px rgba(255,255,255,0.6);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 8px rgba(255,255,255,0.35), 0 0 14px rgba(255,42,42,0.45);
+  }
+  .field input:focus {
+    border-color: #fff;
+    box-shadow: 0 0 0 1px #fff, 0 0 10px #fff, 0 0 22px #ff2a2a, 0 0 40px rgba(255,42,42,0.6);
+  }
+  .lg-btn {
+    width: 100%; padding: 14px;
+    border: 1px solid #fff; border-radius: 11px;
+    background: linear-gradient(135deg, #ff2a2a, #7a0000);
+    color: #fff; font-weight: 900; font-size: 13px; letter-spacing: 1px;
+    cursor: pointer;
+    text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.9), 0 0 10px #fff, 0 0 22px rgba(255,42,42,0.9), 0 0 40px rgba(255,42,42,0.55);
+    margin-top: 4px;
+  }
+  .lg-btn:active { transform: scale(0.97); }
+  .lg-msg {
+    min-height: 16px; font-size: 11px; font-weight: 700;
+    color: #ff5a5a; text-align: center;
+    text-shadow: 0 0 6px #fff, 0 0 12px rgba(255,42,42,0.9);
+  }
+
+  #mainPage {
+    position: absolute; inset: 0; background: transparent;
+    display: none; flex-direction: column; overflow: hidden; z-index: 1;
+  }
+  #mainPage.show { display: flex; }
+
+  .rp-topbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; background: rgba(13,0,0,0.92);
+    border-bottom: 1px solid #ff2a2a;
+    flex-shrink: 0; position: relative; z-index: 5;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.7), 0 0 12px rgba(255,255,255,0.55), 0 4px 18px rgba(255,42,42,0.55);
+  }
+  .rp-logo {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, #ff2a2a, #7a0000);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 15px; color: #fff;
+    border: 1px solid #ff2a2a;
+    text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.9), 0 0 8px #fff, 0 0 18px rgba(255,42,42,0.9), 0 0 32px rgba(255,42,42,0.5);
+    overflow: hidden; background-size: cover; background-position: center;
+    flex-shrink: 0;
+  }
+  .rp-title {
+    font-size: 14px; font-weight: 900; letter-spacing: 1px; color: #ff2a2a;
+    text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a, 0 0 24px rgba(255,42,42,0.9);
+  }
+  .topbar-menu-btn {
+    margin-left: auto; width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.55);
+    display: flex; align-items: center; justify-content: center;
+    gap: 3px; cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 10px rgba(255,255,255,0.35), 0 0 16px rgba(255,42,42,0.5);
+    flex-shrink: 0;
+  }
+  .topbar-menu-btn i {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: #fff; display: block;
+    box-shadow: 0 0 4px #fff, 0 0 8px #ff2a2a;
+  }
+  .topbar-menu-drop {
+    position: absolute; top: 54px; right: 12px;
+    background: rgba(16,0,0,0.96);
+    border: 1px solid #ff2a2a; border-radius: 12px;
+    padding: 6px; display: none; min-width: 190px; z-index: 200;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.6), 0 0 14px rgba(255,42,42,0.75), 0 8px 24px rgba(0,0,0,0.7);
+  }
+  .topbar-menu-drop.show { display: block; }
+  .topbar-menu-drop button {
+    display: block; width: 100%; padding: 10px 14px;
+    background: transparent; border: none;
+    color: #fff; font-size: 12px; font-weight: 800;
+    text-align: left; cursor: pointer;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    border-radius: 8px; font-family: inherit;
+  }
+  .topbar-menu-drop button:active { background: #1a0000; }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; border-top: 1px solid #2a0000; border-bottom: 1px solid #2a0000;
+    margin: 4px 0;
+  }
+  .toggle-row span {
+    font-size: 11px; font-weight: 800; color: #fff;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+  }
+  .switch {
+    width: 40px; height: 22px; border-radius: 20px;
+    background: #2a0000; border: 1px solid #ff2a2a;
+    position: relative; cursor: pointer;
+    box-shadow: 0 0 8px rgba(255,42,42,0.6);
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #ff5a5a; box-shadow: 0 0 6px #ff2a2a;
+    transition: left 0.15s ease, background 0.15s ease;
+  }
+  .switch.on { background: #ff2a2a; }
+  .switch.on::after { left: 20px; background: #fff; box-shadow: 0 0 8px #fff; }
+
+  .rp-body {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 14px 16px 86px; position: relative; z-index: 2;
+    touch-action: pan-y;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .rp-hero {
+    width: 100%; aspect-ratio: 16 / 9;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid #ff2a2a; background: #1a0000;
+    position: relative; margin-bottom: 14px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 12px rgba(255,255,255,0.7), 0 0 26px rgba(255,42,42,0.85), 0 0 46px rgba(255,42,42,0.45);
+  }
+  .rp-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rp-hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(7,0,0,0.95) 100%);
+    pointer-events: none;
+  }
+  .rp-hero-badge {
+    position: absolute; left: 12px; bottom: 10px; z-index: 2;
+    font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #fff;
+    text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a, 0 0 20px rgba(255,42,42,0.9);
+  }
+
+  .pf-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    background: rgba(16,0,0,0.88); border: 1px solid #ff2a2a;
+    border-radius: 16px; margin-bottom: 14px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px rgba(255,255,255,0.7), 0 0 22px rgba(255,42,42,0.8), 0 0 38px rgba(255,42,42,0.4);
+  }
+  .pf-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    border: 2px solid #ff2a2a; background: #1a0000;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px #fff, 0 0 20px rgba(255,42,42,0.9), 0 0 34px rgba(255,42,42,0.5);
+  }
+  .pf-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pf-avatar .init { font-size: 24px; font-weight: 900; color: #ff2a2a; text-shadow: 0 0 8px #fff, 0 0 16px #ff2a2a; }
+  .pf-info { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+  .pf-name {
+    font-size: 17px; font-weight: 900; color: #fff; letter-spacing: 0.5px;
+    text-shadow: 0 0 4px #fff, 0 0 10px #fff, 0 0 18px #ff2a2a, 0 0 34px rgba(255,42,42,0.9), 0 0 50px rgba(255,42,42,0.6);
+  }
+  .pf-role {
+    font-size: 9px; font-weight: 900; letter-spacing: 1.5px;
+    padding: 4px 10px; border-radius: 20px;
+    background: #1a0000; border: 1px solid #ff2a2a;
+    color: #fff; align-self: flex-start;
+    text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 8px rgba(255,255,255,0.8), 0 0 16px rgba(255,42,42,0.9);
+  }
+
+  .btn-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    margin-top: 14px;
+  }
+  .act-btn {
+    padding: 10px 4px; border-radius: 12px;
+    border: 1px solid #ff2a2a; background: rgba(20,0,0,0.88); color: #fff;
+    font-size: 8px; font-weight: 900; letter-spacing: 0.3px;
+    text-align: center; line-height: 1.2;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; min-height: 66px;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.75), 0 0 8px rgba(255,255,255,0.6), 0 0 16px rgba(255,42,42,0.75);
+    transition: transform 0.08s ease, background 0.15s ease;
+    font-family: inherit;
+  }
+  .act-btn:active { transform: scale(0.95); background: #220000; }
+  .act-btn svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 1.8; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #ff2a2a); }
+  .act-btn.hidden { display: none; }
+
+  .clock-box {
+    margin-top: 12px; text-align: center;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px; font-weight: 900; letter-spacing: 1.5px; color: #fff;
+    text-shadow: 0 0 5px #fff, 0 0 12px #ff2a2a, 0 0 22px rgba(255,42,42,0.8);
+    padding: 8px 10px; background: rgba(16,0,0,0.78);
+    border: 1px solid #ff2a2a; border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.5), 0 0 10px rgba(255,42,42,0.5);
+  }
+  .clock-box .date-part {
+    font-size: 10px; color: #ffb0b0; letter-spacing: 1px;
+    margin-top: 2px; text-shadow: 0 0 4px rgba(255,255,255,0.5);
+  }
+
+  .notif-strip {
+    margin-top: 10px;
+    background: rgba(16,0,0,0.86);
+    border: 1px solid #ff2a2a; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.55), 0 0 12px rgba(255,42,42,0.65);
+  }
+  .notif-head {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-bottom: 1px solid #2a0000;
+    font-size: 9px; font-weight: 900; letter-spacing: 1.2px; color: #ff9a9a;
+    text-shadow: 0 0 4px #fff, 0 0 8px #ff2a2a;
+  }
+  .notif-head .dot-live {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #ff2a2a; box-shadow: 0 0 8px #ff2a2a;
+    animation: blinkDot 1s infinite;
+  }
+  @keyframes blinkDot { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .notif-list {
+    display: flex; flex-direction: column;
+    max-height: 92px; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+  .notif-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 7px 10px; border-bottom: 1px solid #1f0000;
+    font-size: 10px; line-height: 1.4;
+  }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item .n-app {
+    flex-shrink: 0; font-size: 8px; font-weight: 900; letter-spacing: 0.5px;
+    padding: 2px 6px; border-radius: 6px;
+    background: #2a0000; border: 1px solid #ff2a2a; color: #ff9a9a;
+    text-shadow: 0 0 4px #fff, 0 0 8px #ff2a2a;
+  }
+  .notif-item .n-text {
+    flex: 1; color: #ffd0d0;
+    text-shadow: 0 0 4px rgba(255,255,255,0.45);
+    word-break: break-word;
+  }
+  .notif-empty { padding: 9px 10px; font-size: 10px; color: #8a4040; text-align: center; }
+
+  #ownerPanel {
+    margin-top: 14px;
+    background: rgba(16,0,0,0.92);
+    border: 1px solid #ff2a2a; border-radius: 16px;
+    padding: 14px; display: none;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px rgba(255,255,255,0.7), 0 0 22px rgba(255,42,42,0.8);
+  }
+  #ownerPanel.show { display: block; }
+  .op-title {
+    font-size: 11px; font-weight: 900; letter-spacing: 1.5px; color: #fff;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a; margin-bottom: 10px;
+  }
+  .op-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .op-form input, .op-form select {
+    width: 100%; padding: 11px 12px; font-size: 13px;
+    border-radius: 10px; border: 1px solid #ff2a2a;
+    background: #140000; color: #fff; outline: none;
+    -webkit-user-select: text; user-select: text;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 8px rgba(255,255,255,0.3);
+  }
+  .op-form select { appearance: none; }
+  .op-form input:focus, .op-form select:focus {
+    border-color: #fff;
+    box-shadow: 0 0 0 1px #fff, 0 0 10px #fff, 0 0 18px #ff2a2a;
+  }
+  .op-btn {
+    width: 100%; padding: 12px;
+    border: 1px solid #fff; border-radius: 10px;
+    background: linear-gradient(135deg, #ff2a2a, #7a0000);
+    color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 1px;
+    cursor: pointer;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px #fff, 0 0 20px rgba(255,42,42,0.85);
+    font-family: inherit;
+  }
+  .op-btn:active { transform: scale(0.97); }
+
+  .acc-list { display: flex; flex-direction: column; gap: 8px; }
+  .acc-card {
+    background: #140000; border: 1px solid #ff2a2a;
+    border-radius: 12px; padding: 10px 12px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.6), 0 0 8px rgba(255,42,42,0.6);
+  }
+  .acc-card .ac-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .acc-card .ac-user { font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a; }
+  .acc-card .ac-role {
+    font-size: 8px; font-weight: 900; letter-spacing: 1px;
+    padding: 3px 8px; border-radius: 20px;
+    background: #1a0000; border: 1px solid #ff2a2a; color: #fff;
+    text-shadow: 0 0 4px #fff, 0 0 8px #ff2a2a;
+  }
+  .acc-card .ac-role.member { border-color: #ff9a9a; color: #ffb0b0; }
+  .acc-card .ac-role.reseller { border-color: #5ac8fa; color: #5ac8fa; text-shadow: 0 0 4px #5ac8fa; }
+  .acc-card .ac-info {
+    font-size: 10px; color: #ff9a9a; line-height: 1.5;
+    text-shadow: 0 0 4px rgba(255,255,255,0.5);
+  }
+  .acc-card .ac-status {
+    margin-top: 6px; font-size: 10px; font-weight: 800;
+    display: inline-block; padding: 4px 8px; border-radius: 8px;
+    border: 1px solid;
+  }
+  .acc-card .ac-status.free { color: #7aff9a; border-color: #7aff9a; text-shadow: 0 0 5px #7aff9a; }
+  .acc-card .ac-status.used { color: #ff5a5a; border-color: #ff5a5a; text-shadow: 0 0 5px #ff5a5a; }
+  .acc-card .ac-del {
+    float: right; padding: 4px 10px; font-size: 9px; font-weight: 900;
+    border: 1px solid #ff5a5a; border-radius: 8px;
+    background: transparent; color: #ff5a5a;
+    cursor: pointer; text-shadow: 0 0 4px #ff5a5a;
+  }
+
+  .bug-target { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .bug-target .prefix {
+    padding: 13px 12px; border: 1px solid #ff2a2a; border-radius: 11px;
+    background: #140000; color: #fff; font-size: 13px; font-weight: 900;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 8px rgba(255,255,255,0.35);
+  }
+  .bug-target input {
+    flex: 1; padding: 13px 14px; font-size: 14px;
+    border-radius: 11px; border: 1px solid #ff2a2a;
+    background: #140000; color: #fff; outline: none;
+    -webkit-user-select: text; user-select: text;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 8px rgba(255,255,255,0.35);
+  }
+  .bug-target input:focus {
+    border-color: #fff;
+    box-shadow: 0 0 0 1px #fff, 0 0 10px #fff, 0 0 18px #ff2a2a;
+  }
+  .bug-scroll {
+    display: flex; gap: 8px;
+    overflow-x: auto; overflow-y: hidden;
+    padding: 4px 0 12px; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+  .bug-scroll::-webkit-scrollbar { display: none; }
+  .bug-chip {
+    flex: 0 0 auto; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid #ff2a2a; background: #140000; color: #fff;
+    font-size: 10px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase;
+    cursor: pointer; white-space: nowrap;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.6), 0 0 8px rgba(255,255,255,0.5), 0 0 14px rgba(255,42,42,0.7);
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    font-family: inherit;
+  }
+  .bug-chip:active { transform: scale(0.95); }
+  .bug-chip.selected {
+    background: #2a0000; border-color: #fff;
+    box-shadow: 0 0 0 1px #fff, 0 0 10px #fff, 0 0 20px #ff2a2a;
+  }
+  .sender-section { margin: 6px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+  .sender-label {
+    font-size: 10px; font-weight: 900; letter-spacing: 1.2px;
+    color: #ff9a9a; text-transform: uppercase;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+  }
+  .sender-btn {
+    width: 100%; padding: 13px 14px;
+    border-radius: 12px; border: 1px solid #ff2a2a;
+    background: rgba(20,0,0,0.9); color: #fff;
+    font-size: 12px; font-weight: 900; letter-spacing: 1px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.7), 0 0 10px rgba(255,255,255,0.5), 0 0 18px rgba(255,42,42,0.7);
+    font-family: inherit;
+  }
+  .sender-btn:active { transform: scale(0.97); }
+  .sender-btn .sb-val {
+    font-size: 10px; color: #ff9a9a; font-weight: 800;
+    text-shadow: 0 0 4px #fff, 0 0 8px #ff2a2a;
+  }
+  .sender-list {
+    display: none; flex-direction: column;
+    background: #1c1c1e; border: 1px solid #3a3a3c;
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 4px 16px rgba(0,0,0,0.55);
+  }
+  .sender-list.show { display: flex; }
+  .sender-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 14px; background: #1c1c1e;
+    border-bottom: 1px solid #3a3a3c; cursor: pointer;
+  }
+  .sender-item:last-child { border-bottom: none; }
+  .sender-item:active { background: #2c2c2e; }
+  .sender-item .si-name { flex: 1; font-size: 15px; font-weight: 800; color: #fff; }
+  .sender-item .si-meta { font-size: 10px; color: #9a9aa8; font-weight: 700; }
+  .sender-item .si-radio {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid #8e8e93;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sender-item .si-radio::after {
+    content: ""; width: 10px; height: 10px; border-radius: 50%;
+    background: #5ac8fa; transform: scale(0); transition: transform 0.15s ease;
+    box-shadow: 0 0 8px rgba(90,200,250,0.9);
+  }
+  .sender-item.selected .si-radio { border-color: #5ac8fa; }
+  .sender-item.selected .si-radio::after { transform: scale(1); }
+  .send-bug-btn {
+    width: 100%; padding: 14px;
+    border: 1px solid #fff; border-radius: 12px;
+    background: linear-gradient(135deg, #ff2a2a, #7a0000);
+    color: #fff; font-weight: 900; font-size: 13px; letter-spacing: 1.5px;
+    cursor: pointer;
+    text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.9), 0 0 10px #fff, 0 0 22px rgba(255,42,42,0.9), 0 0 40px rgba(255,42,42,0.55);
+  }
+  .send-bug-btn:active { transform: scale(0.97); }
+
+  #bugOverlay {
+    position: fixed; inset: 0; max-width: 480px; margin: 0 auto;
+    background: rgba(7,0,0,0.92); z-index: 500;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+  }
+  #bugOverlay.show { display: flex; }
+  .bo-card {
+    width: 100%; background: rgba(16,0,0,0.95);
+    border: 1px solid #ff2a2a; border-radius: 18px;
+    padding: 22px 18px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 12px #fff, 0 0 30px #ff2a2a, 0 0 60px rgba(255,42,42,0.6);
+  }
+  .bo-title {
+    font-size: 13px; font-weight: 900; letter-spacing: 1.5px; color: #fff;
+    text-shadow: 0 0 6px #fff, 0 0 14px #ff2a2a; margin-bottom: 10px;
+  }
+  .bo-text {
+    font-size: 13px; font-weight: 800; color: #ffd0d0;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    line-height: 1.5; margin-bottom: 14px; min-height: 22px;
+  }
+  .bo-bar {
+    height: 8px; border-radius: 8px;
+    background: #2a0000; overflow: hidden;
+    margin-bottom: 12px; border: 1px solid #ff2a2a;
+  }
+  .bo-bar i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, #ff2a2a, #fff);
+    transition: width 0.2s linear;
+    box-shadow: 0 0 10px #ff2a2a;
+  }
+  .bo-close {
+    width: 100%; padding: 12px;
+    border-radius: 10px; border: 1px solid #fff;
+    background: linear-gradient(135deg, #ff2a2a, #7a0000);
+    color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 1px;
+    cursor: pointer;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    display: none; font-family: inherit;
+  }
+  .bo-close.show { display: block; }
+
+  .tool-card {
+    background: rgba(16,0,0,0.9);
+    border: 1px solid #ff2a2a; border-radius: 16px;
+    padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px rgba(255,255,255,0.7), 0 0 22px rgba(255,42,42,0.8);
+  }
+  .tool-title {
+    font-size: 11px; font-weight: 900; letter-spacing: 1.5px;
+    color: #fff; text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    margin-bottom: 10px;
+  }
+  .tool-menu { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .tool-menu-btn {
+    width: 100%; padding: 16px 14px;
+    border-radius: 14px; border: 1px solid #ff2a2a;
+    background: rgba(20,0,0,0.9); color: #fff;
+    font-size: 13px; font-weight: 900; letter-spacing: 1px;
+    text-align: left; cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.75), 0 0 10px rgba(255,255,255,0.55), 0 0 20px rgba(255,42,42,0.75);
+    transition: transform 0.08s ease, background 0.15s ease;
+    font-family: inherit;
+  }
+  .tool-menu-btn:active { transform: scale(0.97); background: #220000; }
+  .tool-menu-btn .ti {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid #ff2a2a; background: #1a0000;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.6), 0 0 8px rgba(255,42,42,0.7);
+  }
+  .tool-menu-btn .ti svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.8; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #ff2a2a); }
+
+  .chat-box {
+    flex: 1 1 auto;
+    display: flex; flex-direction: column;
+    min-height: 0;
+    border: 1px solid #ff2a2a; border-radius: 14px;
+    background: rgba(10,0,0,0.9); overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.5), 0 0 10px rgba(255,42,42,0.55);
+  }
+  .chat-log {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    touch-action: pan-y;
+  }
+  .chat-msg {
+    max-width: 85%; padding: 8px 10px; border-radius: 10px;
+    font-size: 11px; line-height: 1.45; word-break: break-word;
+  }
+  .chat-msg.me {
+    align-self: flex-end;
+    background: rgba(255,42,42,0.22); border: 1px solid #ff2a2a; color: #fff;
+    text-shadow: 0 0 4px rgba(255,255,255,0.5);
+  }
+  .chat-msg.other {
+    align-self: flex-start;
+    background: rgba(30,30,40,0.85); border: 1px solid #4a4a60; color: #e0e0f0;
+  }
+  .chat-msg .cm-user {
+    display: block; font-size: 9px; font-weight: 900; letter-spacing: 0.6px;
+    color: #ff9a9a; margin-bottom: 2px;
+    text-shadow: 0 0 4px #fff, 0 0 8px #ff2a2a;
+  }
+  .chat-input-row {
+    flex-shrink: 0;
+    display: flex; gap: 6px; padding: 8px;
+    border-top: 1px solid #2a0000; background: #100000;
+  }
+  .chat-input-row input {
+    flex: 1; padding: 10px 12px; font-size: 12px;
+    border-radius: 10px; border: 1px solid #ff2a2a;
+    background: #140000; color: #fff; outline: none;
+    -webkit-user-select: text; user-select: text;
+  }
+  .chat-input-row input:focus { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 10px #fff; }
+  .chat-input-row button {
+    padding: 0 14px; border: 1px solid #fff; border-radius: 10px;
+    background: linear-gradient(135deg, #ff2a2a, #7a0000);
+    color: #fff; font-weight: 900; font-size: 11px; letter-spacing: 0.5px;
+    cursor: pointer;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    font-family: inherit;
+  }
+
+  .subpage {
+    position: fixed; inset: 0; max-width: 480px; margin: 0 auto;
+    background: rgba(7,0,0,0.97); z-index: 80;
+    display: none; flex-direction: column; overflow: hidden;
+  }
+  .subpage.show { display: flex; }
+  .sub-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; background: #0d0000;
+    border-bottom: 1px solid #ff2a2a;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.7), 0 0 12px rgba(255,255,255,0.55), 0 4px 18px rgba(255,42,42,0.55);
+    flex-shrink: 0;
+  }
+  .sub-back {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid #ff2a2a; background: #140000;
+    color: #fff; font-size: 16px; font-weight: 900;
+    cursor: pointer;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.75), 0 0 8px rgba(255,255,255,0.6);
+    font-family: inherit;
+  }
+  .sub-body {
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 16px; touch-action: pan-y;
+  }
+  #subChatGlobal .sub-body {
+    display: flex; flex-direction: column;
+    overflow: hidden; padding: 10px 10px 12px; min-height: 0;
+  }
+  .sub-title {
+    font-size: 14px; font-weight: 900; letter-spacing: 1px; color: #ff2a2a;
+    text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a;
+  }
+
+  .info-card {
+    background: rgba(16,0,0,0.92);
+    border: 1px solid #ff2a2a; border-radius: 18px;
+    padding: 20px 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px rgba(255,255,255,0.7), 0 0 22px rgba(255,42,42,0.8);
+  }
+  .info-avatar {
+    width: 92px; height: 92px; border-radius: 50%;
+    border: 2px solid #ff2a2a; background: #1a0000;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px #fff, 0 0 20px rgba(255,42,42,0.9);
+  }
+  .info-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .info-avatar .init { font-size: 36px; font-weight: 900; color: #ff2a2a; text-shadow: 0 0 8px #fff, 0 0 16px #ff2a2a; }
+  .info-row {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px;
+    border: 1px solid #2a0000; border-radius: 10px; background: #120000;
+  }
+  .info-row .ik {
+    font-size: 9px; font-weight: 900; letter-spacing: 1.2px; color: #ff9a9a;
+    text-shadow: 0 0 4px #fff, 0 0 8px #ff2a2a; text-transform: uppercase;
+  }
+  .info-row .iv {
+    font-size: 12px; font-weight: 800; color: #fff;
+    text-shadow: 0 0 4px rgba(255,255,255,0.6);
+    max-width: 65%; text-align: right; word-break: break-word;
+  }
+  .info-pass { display: flex; align-items: center; gap: 8px; }
+  .info-pass .eye {
+    padding: 5px 8px; border-radius: 8px;
+    border: 1px solid #ff2a2a; background: #1a0000;
+    color: #ff9a9a; font-size: 9px; font-weight: 900; letter-spacing: 0.5px;
+    cursor: pointer; text-shadow: 0 0 4px #fff; font-family: inherit;
+  }
+
+  .plat-list {
+    display: flex; flex-direction: column;
+    background: #1c1c1e; border: 1px solid #3a3a3c;
+    border-radius: 16px; overflow: hidden; margin-top: 4px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 4px 16px rgba(0,0,0,0.55);
+  }
+  .plat-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 16px; background: #1c1c1e;
+    border-bottom: 1px solid #3a3a3c; cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .plat-item:last-child { border-bottom: none; }
+  .plat-item:active { background: #2c2c2e; }
+  .plat-item .p-ico {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: #2c2c2e; border: 1px solid #48484a;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .plat-item .p-ico svg { width: 20px; height: 20px; }
+  .plat-item .p-name { flex: 1; font-size: 17px; font-weight: 700; color: #fff; letter-spacing: 0.2px; }
+  .plat-item .p-radio {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid #8e8e93;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: border-color 0.15s ease;
+  }
+  .plat-item .p-radio::after {
+    content: ""; width: 12px; height: 12px; border-radius: 50%;
+    background: #5ac8fa; transform: scale(0); transition: transform 0.15s ease;
+    box-shadow: 0 0 8px rgba(90,200,250,0.9);
+  }
+  .plat-item.selected .p-radio { border-color: #5ac8fa; }
+  .plat-item.selected .p-radio::after { transform: scale(1); }
+
+  #injectResultPage {
+    position: fixed; inset: 0; max-width: 480px; margin: 0 auto;
+    background: rgba(7,0,0,0.97);
+    display: none; flex-direction: column; overflow: hidden; z-index: 90;
+  }
+  #injectResultPage.show { display: flex; }
+  .inject-card {
+    background: #100000; border: 1px solid #ff2a2a;
+    border-radius: 18px; padding: 18px; text-align: center;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px rgba(255,255,255,0.7), 0 0 22px rgba(255,42,42,0.8);
+  }
+  .inject-ico {
+    width: 64px; height: 64px; border-radius: 50%;
+    margin: 0 auto 12px; border: 2px solid #ff2a2a; background: #1a0000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 900; color: #fff;
+    text-shadow: 0 0 8px #fff, 0 0 16px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px #fff, 0 0 20px rgba(255,42,42,0.9);
+  }
+  .inject-type { font-size: 12px; font-weight: 900; letter-spacing: 1.5px; color: #fff; text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a; margin-bottom: 4px; }
+  .inject-target { font-size: 11px; color: #ff9a9a; word-break: break-all; text-shadow: 0 0 4px rgba(255,255,255,0.5); margin-bottom: 10px; }
+  .inject-followers { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 0 6px #fff, 0 0 14px #ff2a2a, 0 0 28px rgba(255,42,42,0.9); margin-bottom: 4px; }
+  .inject-label { font-size: 9px; letter-spacing: 1.5px; color: #ff9a9a; text-shadow: 0 0 4px rgba(255,255,255,0.5); text-transform: uppercase; }
+  .inject-progress { margin-top: 16px; height: 6px; border-radius: 6px; background: #2a0000; overflow: hidden; }
+  .inject-progress i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ff2a2a, #fff); transition: width 0.2s linear; }
+  .inject-status { margin-top: 10px; font-size: 11px; font-weight: 800; color: #ffd0d0; text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a; min-height: 18px; }
+
+  .bio-form { display: flex; flex-direction: column; gap: 8px; }
+  .bio-form label { font-size: 10px; letter-spacing: 1.2px; color: #ff9a9a; font-weight: 800; text-transform: uppercase; text-shadow: 0 0 5px #fff, 0 0 10px rgba(255,42,42,0.9); }
+  .bio-form input { width: 100%; padding: 12px 13px; font-size: 13px; border-radius: 10px; border: 1px solid #ff2a2a; background: #140000; color: #fff; outline: none; -webkit-user-select: text; user-select: text; box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 8px rgba(255,255,255,0.3); }
+  .bio-form input:focus { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 10px #fff, 0 0 18px #ff2a2a; }
+  .bio-result { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid #ff2a2a; background: rgba(16,0,0,0.9); font-size: 12px; font-weight: 800; color: #fff; line-height: 1.6; min-height: 40px; display: none; white-space: pre-wrap; box-shadow: 0 0 0 1px rgba(255,255,255,0.6), 0 0 10px rgba(255,42,42,0.6); }
+  .bio-result.show { display: block; }
+  .bio-result.err { color: #ff5a5a; border-color: #ff5a5a; }
+
+  .bottom-nav {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 64px; display: flex;
+    background: rgba(10,0,0,0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid #ff2a2a; z-index: 60;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -1px 0 rgba(255,255,255,0.55), 0 -6px 18px rgba(255,42,42,0.45);
+  }
+  .bottom-nav button {
+    flex: 1; background: none; border: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; color: #7a3030; font-size: 9px; font-weight: 900; letter-spacing: 1px;
+    cursor: pointer; font-family: inherit;
+  }
+  .bottom-nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .bottom-nav button.active { color: #ff2a2a; text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a; }
+  .bottom-nav button.active svg { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #ff2a2a); }
+
+  .modal-veil {
+    position: fixed; inset: 0; max-width: 480px; margin: 0 auto;
+    background: rgba(7,0,0,0.93); z-index: 400;
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-veil.show { display: flex; }
+  .modal-card {
+    width: 100%; background: #100000; border: 1px solid #ff2a2a;
+    border-radius: 18px; padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.85), 0 0 10px rgba(255,255,255,0.7), 0 0 26px rgba(255,42,42,0.85);
+  }
+  .modal-title { font-size: 13px; font-weight: 900; letter-spacing: 1.5px; color: #fff; text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a; margin-bottom: 4px; }
+  .modal-card input {
+    width: 100%; padding: 12px 13px; font-size: 13px;
+    border-radius: 10px; border: 1px solid #ff2a2a;
+    background: #140000; color: #fff; outline: none;
+    -webkit-user-select: text; user-select: text;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 8px rgba(255,255,255,0.3);
+  }
+  .modal-card input:focus { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 10px #fff, 0 0 18px #ff2a2a; }
+  .modal-card input[disabled] { opacity: 0.6; }
+  .modal-btn-row { display: flex; gap: 8px; margin-top: 6px; }
+  .modal-btn {
+    flex: 1; padding: 11px; border-radius: 10px; border: 1px solid #ff2a2a;
+    background: #140000; color: #fff; font-weight: 900; font-size: 11px; letter-spacing: 1px;
+    cursor: pointer; text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.75), 0 0 8px rgba(255,255,255,0.6);
+    font-family: inherit;
+  }
+  .modal-btn.primary { background: linear-gradient(135deg, #ff2a2a, #7a0000); border-color: #fff; }
+
+  #blockOverlay, #offlineOverlay, #accessOverlay {
+    position: fixed; inset: 0; max-width: 480px; margin: 0 auto;
+    background: rgba(7,0,0,0.97); z-index: 320;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px 24px; text-align: center;
+  }
+  #blockOverlay.show, #offlineOverlay.show, #accessOverlay.show { display: flex; }
+  .block-title { font-size: 20px; font-weight: 900; letter-spacing: 1.5px; color: #ff2a2a; text-shadow: 0 0 8px #fff, 0 0 16px #ff2a2a, 0 0 30px rgba(255,42,42,0.9); margin-bottom: 10px; }
+  .block-msg { font-size: 13px; font-weight: 700; color: #ffb0b0; text-shadow: 0 0 6px #fff, 0 0 12px #ff2a2a; line-height: 1.5; margin-bottom: 18px; }
+  .block-note { font-size: 10px; color: #7a3030; letter-spacing: 1px; }
+  .offline-btn {
+    padding: 12px 20px; border-radius: 10px; border: 1px solid #fff;
+    background: linear-gradient(135deg, #ff2a2a, #7a0000);
+    color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 1px;
+    cursor: pointer; text-shadow: 0 0 5px #fff, 0 0 10px #ff2a2a;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="bgLayer"></div>
+
+  <section id="loginPage">
+    <div class="lg-logo" id="loginLogo">X</div>
+    <div class="lg-title">XNOVA</div>
+    <div class="lg-sub">OWNER ACCESS</div>
+
+    <div class="lg-card">
+      <div class="field">
+        <label for="u">Username</label>
+        <input id="u" type="text" placeholder="username" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <input id="p" type="password" placeholder="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </div>
+      <button class="lg-btn" id="loginBtn">MASUK</button>
+      <div class="lg-msg" id="loginMsg"></div>
+    </div>
+  </section>
+
+  <section id="mainPage">
+    <div class="rp-topbar">
+      <div class="rp-logo" id="topLogo">X</div>
+      <div class="rp-title">XNOVA</div>
+      <div class="topbar-menu-btn" id="topbarMenuBtn"><i></i><i></i><i></i></div>
+      <div class="topbar-menu-drop" id="topbarMenuDrop">
+        <div class="toggle-row" id="apkToggleRow" style="display:none;">
+          <span>APK ON/OFF</span>
+          <div class="switch" id="apkSwitch"></div>
+        </div>
+        <button id="openProfileBtn">PROFIL</button>
+        <button id="openChangePassBtn">UBAH PASSWORD</button>
+        <button id="logoutBtn">LOG OUT</button>
+      </div>
+    </div>
+
+    <div class="rp-body">
+
+      <div class="page active" id="pageHome">
+        <div class="rp-hero">
+          <img id="heroImg" alt="Hero 16:9">
+          <div class="rp-hero-badge">XNOVA</div>
+        </div>
+
+        <div class="pf-row">
+          <div class="pf-avatar" id="pfAvatar"><span class="init">S</span></div>
+          <div class="pf-info">
+            <div class="pf-name" id="pfName">sonz</div>
+            <div class="pf-role" id="pfRole">OWNER</div>
+          </div>
+        </div>
+
+        <div class="btn-grid">
+          <button class="act-btn" id="btnExfired">
+            <svg viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 3.8 8.8 9 9 5.2-.2 9-4 9-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+            EXFIRED
+          </button>
+          <button class="act-btn" id="btnWa">
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+            SALURAN
+          </button>
+          <button class="act-btn" id="btnTg">
+            <svg viewBox="0 0 24 24"><path d="M21 4 3 11l5 2 2 6 3-4 5 3z"/></svg>
+            TELEGRAM
+          </button>
+          <button class="act-btn" id="btnCreateAcc">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.5-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg>
+            BUAT AKUN
+          </button>
+          <button class="act-btn" id="btnInfoProfil">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            INFO PROFIL
+          </button>
+        </div>
+
+        <div class="clock-box">
+          <div id="clockTime">00:00:00</div>
+          <div class="date-part" id="clockDate">-</div>
+        </div>
+
+        <div class="notif-strip">
+          <div class="notif-head">
+            <span class="dot-live"></span>
+            NOTIFIKASI APLIKASI
+          </div>
+          <div class="notif-list" id="notifList">
+            <div class="notif-empty">Belum ada notifikasi.</div>
+          </div>
+        </div>
+
+        <div id="ownerPanel">
+          <div class="op-title">BUAT AKUN BARU</div>
+          <div class="op-form">
+            <input id="newUsername" type="text" placeholder="username" autocomplete="off" autocapitalize="none">
+            <input id="newPassword" type="text" placeholder="password" autocomplete="off" autocapitalize="none">
+            <select id="newRole">
+              <option value="MEMBER">MEMBER</option>
+              <option value="RESELLER">RESELLER</option>
+              <option value="OWNER">OWNER</option>
+            </select>
+            <input id="newExpired" type="number" min="0" placeholder="expired (hari) — isi 0 = permanen">
+            <button class="op-btn" id="createAccBtn">SIMPAN AKUN</button>
+          </div>
+          <div class="op-title" style="margin-bottom:8px;">INFO AKUN</div>
+          <div class="acc-list" id="accList"></div>
+        </div>
+      </div>
+
+      <div class="page" id="pageBug">
+        <div class="rp-hero">
+          <img id="bugHeroImg" alt="Hero 16:9">
+          <div class="rp-hero-badge">BUG PANEL</div>
+        </div>
+
+        <div class="bug-target">
+          <div class="prefix">+62</div>
+          <input id="targetNum" type="tel" inputmode="numeric" placeholder="8xxxxxxxxxx" autocomplete="off">
+        </div>
+
+        <div class="bug-scroll" id="bugScroll">
+          <button class="bug-chip" data-bug="delay">delay</button>
+          <button class="bug-chip" data-bug="spam call">spam call</button>
+          <button class="bug-chip" data-bug="spam bokep">spam bokep</button>
+          <button class="bug-chip" data-bug="freze">freze</button>
+          <button class="bug-chip" data-bug="chat lock">chat lock</button>
+        </div>
+
+        <div class="sender-section">
+          <div class="sender-label">Pilih Sender</div>
+          <button class="sender-btn" id="senderBtn">
+            <span>PILIH SENDER</span>
+            <span class="sb-val" id="senderVal">belum dipilih</span>
+          </button>
+          <div class="sender-list" id="senderList">
+            <div class="sender-item" data-sender="PRIVAT">
+              <div class="si-name">PRIVAT</div>
+              <div class="si-meta">butuh add sender</div>
+              <div class="si-radio"></div>
+            </div>
+            <div class="sender-item" data-sender="GLOBAL">
+              <div class="si-name">GLOBAL</div>
+              <div class="si-meta">397 sender</div>
+              <div class="si-radio"></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="send-bug-btn" id="sendBugBtn">KIRIM BUG</button>
+      </div>
+
+      <div class="page" id="pageTools">
+        <div class="tool-card" style="margin-bottom:12px;">
+          <div class="tool-title">INFORMASI DARI OWNER</div>
+          <div class="owner-info-text" id="ownerInfoText" style="font-size:12px;color:#ffd0d0;line-height:1.6;white-space:pre-wrap;"></div>
+          <textarea class="owner-info-edit" id="ownerInfoEdit" placeholder="tulis informasi untuk member..." style="display:none;width:100%;min-height:84px;padding:11px 12px;font-size:12px;border-radius:10px;border:1px solid #ff2a2a;background:#140000;color:#fff;outline:none;font-family:inherit;line-height:1.5;resize:vertical;"></textarea>
+          <button class="op-btn" id="saveOwnerInfoBtn" style="display:none;margin-top:8px;">SIMPAN INFO</button>
+        </div>
+
+        <div class="tool-menu">
+          <button class="tool-menu-btn" id="openInjectMenu">
+            <div class="ti">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg>
+            </div>
+            SUNTIK SOSMED
+          </button>
+          <button class="tool-menu-btn" id="openBioWaMenu">
+            <div class="ti">
+              <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+            </div>
+            CEK BIO WHATSAPP
+          </button>
+          <button class="tool-menu-btn" id="openTopupFF">
+            <div class="ti">
+              <svg viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 3.8 8.8 9 9 5.2-.2 9-4 9-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            TOP UP FREE FIRE
+          </button>
+          <button class="tool-menu-btn" id="openChatMenu">
+            <div class="ti">
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            CHAT GLOBAL
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="active" data-page="pageHome">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        <span>BERANDA</span>
+      </button>
+      <button data-page="pageBug">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 4v5"/></svg>
+        <span>BUG</span>
+      </button>
+      <button data-page="pageTools">
+        <svg viewBox="0 0 24 24"><path d="M14 7l3 3-9 9H5v-3z"/><path d="M17 4l3 3"/></svg>
+        <span>TOOLS</span>
+      </button>
+    </nav>
+  </section>
+
+  <div id="bugOverlay">
+    <div class="bo-card">
+      <div class="bo-title">KIRIM BUG</div>
+      <div class="bo-text" id="boText">-</div>
+      <div class="bo-bar"><i id="boBar"></i></div>
+      <button class="bo-close" id="boClose">TUTUP</button>
+    </div>
+  </div>
+
+  <section id="subInject" class="subpage">
+    <div class="sub-head">
+      <button class="sub-back" data-close="subInject">&lt;</button>
+      <div class="sub-title">SUNTIK SOSMED</div>
+    </div>
+    <div class="sub-body">
+      <div class="plat-list" id="platList">
+        <div class="plat-item selected" data-platform="TIKTOK">
+          <div class="p-ico">
+            <svg viewBox="0 0 24 24"><path d="M16 3v9.5a4 4 0 1 1-3-3.87V5.5a7 7 0 1 0 6 6.9V3z" fill="#ffffff"/></svg>
+          </div>
+          <div class="p-name">TikTok</div>
+          <div class="p-radio"></div>
+        </div>
+        <div class="plat-item" data-platform="IG">
+          <div class="p-ico">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="#fff"/></svg>
+          </div>
+          <div class="p-name">Instagram</div>
+          <div class="p-radio"></div>
+        </div>
+        <div class="plat-item" data-platform="WA_CHANNEL">
+          <div class="p-ico">
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.2A8.5 8.5 0 1 1 21 11.5z" fill="none" stroke="#fff" stroke-width="2"/></svg>
+          </div>
+          <div class="p-name">Saluran WhatsApp</div>
+          <div class="p-radio"></div>
+        </div>
+      </div>
+
+      <div class="sos-form" style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <label style="font-size:10px;letter-spacing:1.2px;color:#ff9a9a;font-weight:800;text-transform:uppercase;">Target / Tautan</label>
+        <input id="sosTarget" type="text" placeholder="username atau https://..." autocomplete="off" autocapitalize="none" style="width:100%;padding:12px 13px;font-size:13px;border-radius:10px;border:1px solid #ff2a2a;background:#140000;color:#fff;outline:none;">
+
+        <label style="font-size:10px;letter-spacing:1.2px;color:#ff9a9a;font-weight:800;text-transform:uppercase;">Jumlah Follower (angka)</label>
+        <input id="sosFollowers" type="number" min="1" placeholder="contoh: 1000" autocomplete="off" style="width:100%;padding:12px 13px;font-size:13px;border-radius:10px;border:1px solid #ff2a2a;background:#140000;color:#fff;outline:none;">
+
+        <button class="op-btn" id="startInjectBtn" style="margin-top:4px;">SUNTIK</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="injectResultPage" class="subpage">
+    <div class="sub-head">
+      <button class="sub-back" id="injectBackBtn">&lt;</button>
+      <div class="sub-title">HASIL SUNTIK</div>
+    </div>
+    <div class="sub-body">
+      <div class="inject-card">
+        <div class="inject-ico" id="injectIco">T</div>
+        <div class="inject-type" id="injectType">TIKTOK</div>
+        <div class="inject-target" id="injectTarget">-</div>
+        <div class="inject-followers" id="injectFollowers">0</div>
+        <div class="inject-label">FOLLOWER MASUK</div>
+        <div class="inject-progress"><i id="injectBar"></i></div>
+        <div class="inject-status" id="injectStatus">siap...</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="subBioWa" class="subpage">
+    <div class="sub-head">
+      <button class="sub-back" data-close="subBioWa">&lt;</button>
+      <div class="sub-title">CEK BIO WHATSAPP</div>
+    </div>
+    <div class="sub-body">
+      <div class="bio-form">
+        <label for="waNumber">Nomor HP</label>
+        <input id="waNumber" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" autocomplete="off">
+        <button class="op-btn" id="checkBioBtn" style="margin-top:4px;">CEK BIO</button>
+      </div>
+      <div class="bio-result" id="bioResult"></div>
+    </div>
+  </section>
+
+  <section id="subInfoProfil" class="subpage">
+    <div class="sub-head">
+      <button class="sub-back" data-close="subInfoProfil">&lt;</button>
+      <div class="sub-title">INFO PROFIL</div>
+    </div>
+    <div class="sub-body">
+      <div class="info-card">
+        <div class="info-avatar" id="infoAvatar"><span class="init">S</span></div>
+        <div class="info-row">
+          <div class="ik">Username</div>
+          <div class="iv" id="infoUsername">-</div>
+        </div>
+        <div class="info-row">
+          <div class="ik">Password</div>
+          <div class="iv info-pass">
+            <span id="infoPassword">••••••••</span>
+            <button class="eye" id="togglePassBtn">LIHAT</button>
+          </div>
+        </div>
+        <div class="info-row">
+          <div class="ik">Role</div>
+          <div class="iv" id="infoRole">-</div>
+        </div>
+        <div class="info-row">
+          <div class="ik">Expired Akun</div>
+          <div class="iv" id="infoExpired">-</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="subChatGlobal" class="subpage">
+    <div class="sub-head">
+      <button class="sub-back" data-close="subChatGlobal">&lt;</button>
+      <div class="sub-title">CHAT GLOBAL</div>
+    </div>
+    <div class="sub-body">
+      <div class="chat-box">
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="tulis pesan..." autocomplete="off">
+          <button id="chatSendBtn">KIRIM</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-veil" id="changePassModal">
+    <div class="modal-card">
+      <div class="modal-title">UBAH PASSWORD</div>
+      <input id="cpUsername" type="text" disabled>
+      <input id="cpOld" type="password" placeholder="password lama" autocomplete="off">
+      <input id="cpNew" type="password" placeholder="password baru" autocomplete="off">
+      <input id="cpRepeat" type="password" placeholder="ulangi password baru" autocomplete="off">
+      <div class="modal-btn-row">
+        <button class="modal-btn" id="cpCancel">BATAL</button>
+        <button class="modal-btn primary" id="cpSave">SIMPAN</button>
+      </div>
+      <div class="lg-msg" id="cpMsg" style="min-height:14px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-veil" id="profileModal">
+    <div class="modal-card">
+      <div class="modal-title">PROFIL</div>
+      <div class="pf-row" style="margin:0 0 6px;">
+        <div class="pf-avatar" id="modalAvatar"><span class="init">S</span></div>
+        <div class="pf-info">
+          <div class="pf-name" id="modalName">sonz</div>
+          <div class="pf-role" id="modalRole">OWNER</div>
+        </div>
+      </div>
+      <input id="profileFileInput" type="file" accept="image/*" style="display:none;">
+      <button class="modal-btn primary" id="uploadAvatarBtn">UNGGAH FOTO PROFIL DARI FILE</button>
+      <button class="modal-btn" id="closeProfileBtn">TUTUP</button>
+    </div>
+  </div>
+
+  <input type="file" id="logoFileInput" accept="image/*" style="display:none;">
+
+  <div id="blockOverlay">
+    <div class="block-title">USERNAME / PASSWORD SALAH</div>
+    <div class="block-msg">Akses ditutup sementara oleh owner.<br>Silakan coba lagi nanti.</div>
+    <div class="block-note">APK OFF</div>
+  </div>
+
+  <div id="offlineOverlay">
+    <div class="block-title">OFFLINE</div>
+    <div class="block-msg">Cek koneksi internet mu dulu,<br>lalu coba lagi.</div>
+    <button class="offline-btn" id="offlineRetry">COBA LAGI</button>
+  </div>
+
+  <div id="accessOverlay">
+    <div class="block-title">AKSES DITOLAK</div>
+    <div class="block-msg">Halaman ini hanya untuk <b>RESELLER</b> atau <b>OWNER</b>.<br>Role kamu tidak bisa membuat akun baru.</div>
+    <button class="offline-btn" id="accessClose">TUTUP</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- ANTI ZOOM ----------
+  const metaViewport = document.querySelector('meta[name="viewport"]');
+  if (metaViewport) {
+    metaViewport.setAttribute('content',
+      'width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover');
+  }
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+    document.addEventListener(evt, e => e.preventDefault(), { passive: false });
+  });
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  let lastTouch = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now();
+    if (now - lastTouch <= 300) e.preventDefault();
+    lastTouch = now;
+  }, { passive: false });
+  document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  // ============================================================
+  const HERO_IMG = 'https://picsum.photos/seed/robotproject/800/450';
+  const BUG_HERO_IMG = 'https://picsum.photos/seed/bugpanel/800/450';
+  const BG_IMG = 'https://picsum.photos/seed/neonbg/900/1600';
+  const WA_URL = 'https://whatsapp.com/channel/0029VbDr0uA30LKYA5FzBV2H';
+  const TG_URL = 'https://t.me/+cAqlqKFKwQY1NGU9';
+  const FF_URL = 'https://kiosgamer.co.id/';
+
+  // WS URL: otomatis pakai host yang sama. Kalau dibuka dari file://, ganti manual ke ws://ip-server:8080/ws
+  const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') +
+                  (location.host || 'localhost:8080') + '/ws';
+  // ============================================================
+
+  const $ = id => document.getElementById(id);
+
+  const loginPage = $('loginPage');
+  const mainPage = $('mainPage');
+  const loginMsg = $('loginMsg');
+  const heroImg = $('heroImg');
+  const bugHeroImg = $('bugHeroImg');
+  const pfAvatar = $('pfAvatar');
+  const pfName = $('pfName');
+  const pfRole = $('pfRole');
+  const userInput = $('u');
+  const passInput = $('p');
+  const loginBtn = $('loginBtn');
+  const btnCreateAcc = $('btnCreateAcc');
+  const ownerPanel = $('ownerPanel');
+  const accListEl = $('accList');
+  const apkToggleRow = $('apkToggleRow');
+  const apkSwitch = $('apkSwitch');
+  const blockOverlay = $('blockOverlay');
+  const offlineOverlay = $('offlineOverlay');
+  const accessOverlay = $('accessOverlay');
+  const loginLogo = $('loginLogo');
+  const topLogo = $('topLogo');
+  const logoFileInput = $('logoFileInput');
+  const notifListEl = $('notifList');
+  const chatLog = $('chatLog');
+  const chatInput = $('chatInput');
+  const chatSendBtn = $('chatSendBtn');
+  const ownerInfoText = $('ownerInfoText');
+  const ownerInfoEdit = $('ownerInfoEdit');
+  const saveOwnerInfoBtn = $('saveOwnerInfoBtn');
+
+  function getDeviceId() {
+    let id = null;
+    try { id = localStorage.getItem('rp_device_id'); } catch (e) {}
+    if (!id) {
+      id = 'dev-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36);
+      try { localStorage.setItem('rp_device_id', id); } catch (e) {}
+    }
+    return id;
+  }
+  const DEVICE_ID = getDeviceId();
+
+  const memStore = {};
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return memStore[k] || null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { memStore[k] = v; } }
+  function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) { delete memStore[k]; } }
+
+  const KEY_SESSION = 'rp_session_v9';
+  const KEY_FALLBACK_STATE = 'rp_state_fallback_v1';
+
+  let STATE = {
+    accounts: [{
+      username: 'sonz', password: 'xxxxtenco', name: 'sonz', role: 'OWNER',
+      expiredDays: 0, expiredAt: 0, profileImg: '', deviceId: null
+    }],
+    ownerInfo: 'Selamat datang di halaman Tools.\nPilih menu yang tersedia di bawah ini.',
+    apkOn: true,
+    logo: null,
+    chat: [],
+    notifs: [],
+    prices: [
+      { role: 'MEMBER', price: 0 },
+      { role: 'RESELLER', price: 0 },
+      { role: 'OWNER', price: 0 }
+    ],
+    heroImg: HERO_IMG,
+    bugHeroImg: BUG_HERO_IMG
+  };
+  let CURRENT_USER = null;
+  let ws = null;
+  let wsReady = false;
+
+  function loadFallbackState() {
+    try {
+      const raw = lsGet(KEY_FALLBACK_STATE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        STATE = Object.assign(STATE, parsed);
+      }
+    } catch (e) {}
+  }
+  function saveFallbackState() {
+    try { lsSet(KEY_FALLBACK_STATE, JSON.stringify(STATE)); } catch (e) {}
+  }
+  loadFallbackState();
+
+  function getSession() {
+    try { return JSON.parse(lsGet(KEY_SESSION) || 'null'); } catch (e) { return null; }
+  }
+  function setSession(username) { lsSet(KEY_SESSION, JSON.stringify({ username })); }
+  function clearSession() { lsRemove(KEY_SESSION); }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+  function fmtExpired(acc) {
+    if (!acc.expiredAt) return 'permanen';
+    const d = new Date(acc.expiredAt);
+    const sisa = acc.expiredAt - Date.now();
+    const hari = Math.ceil(sisa / 86400000);
+    if (sisa <= 0) return 'EXPIRED (' + d.toLocaleDateString('id-ID') + ')';
+    return hari + ' hari lagi (' + d.toLocaleDateString('id-ID') + ')';
+  }
+  function isOwner() {
+    return CURRENT_USER && (CURRENT_USER.role || '').toUpperCase() === 'OWNER';
+  }
+  function canCreate() {
+    const r = CURRENT_USER ? (CURRENT_USER.role || 'MEMBER').toUpperCase() : '';
+    return r === 'OWNER' || r === 'RESELLER';
+  }
+
+  function send(payload) {
+    if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify(payload));
+      return true;
+    }
+    return false;
+  }
+
+  function connectWS() {
+    try { ws = new WebSocket(WS_URL); }
+    catch (e) { setTimeout(connectWS, 3000); return; }
+
+    ws.onopen = () => {
+      wsReady = true;
+      const sess = getSession();
+      if (sess && sess.username) {
+        send({ type: 'login', username: sess.username, password: '', deviceId: DEVICE_ID, silent: true });
+      }
+    };
+
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+
+      if (msg.type === 'state') {
+        STATE = msg.state;
+        saveFallbackState();
+        applyStateToUI();
+        if (CURRENT_USER) {
+          const fresh = STATE.accounts.find(a =>
+            (a.username || '').toLowerCase() === (CURRENT_USER.username || '').toLowerCase());
+          if (fresh) { CURRENT_USER = Object.assign({}, CURRENT_USER, fresh); renderProfile(); }
+        }
+      } else if (msg.type === 'login_result') {
+        if (msg.ok) {
+          CURRENT_USER = msg.account;
+          setSession(CURRENT_USER.username);
+          renderProfile();
+          applyStateToUI();
+          loginPage.classList.add('hide');
+          setTimeout(() => {
+            loginPage.style.display = 'none';
+            mainPage.classList.add('show');
+          }, 300);
+        } else if (!msg.silent) {
+          loginMsg.textContent = msg.error || 'LOGIN GAGAL';
+        }
+      } else if (msg.type === 'error') {
+        alert(msg.message || 'error');
+      }
+    };
+
+    ws.onclose = () => {
+      wsReady = false;
+      setTimeout(connectWS, 3000);
+    };
+    ws.onerror = () => { try { ws.close(); } catch (e) {} };
+  }
+
+  function applyStateToUI() {
+    if (STATE.logo) {
+      loginLogo.style.backgroundImage = 'url("' + STATE.logo + '")';
+      loginLogo.textContent = '';
+      topLogo.style.backgroundImage = 'url("' + STATE.logo + '")';
+      topLogo.textContent = '';
+    } else {
+      loginLogo.style.backgroundImage = '';
+      loginLogo.textContent = 'X';
+      topLogo.style.backgroundImage = '';
+      topLogo.textContent = 'X';
+    }
+
+    heroImg.src = STATE.heroImg || HERO_IMG;
+    bugHeroImg.src = STATE.bugHeroImg || BUG_HERO_IMG;
+
+    apkSwitch.classList.toggle('on', !!STATE.apkOn);
+
+    ownerInfoText.textContent = STATE.ownerInfo || '';
+    if (isOwner()) {
+      ownerInfoEdit.value = STATE.ownerInfo || '';
+      ownerInfoEdit.style.display = 'block';
+      saveOwnerInfoBtn.style.display = 'block';
+    } else {
+      ownerInfoEdit.style.display = 'none';
+      saveOwnerInfoBtn.style.display = 'none';
+    }
+
+    apkToggleRow.style.display = isOwner() ? 'flex' : 'none';
+    topLogo.style.cursor = isOwner() ? 'pointer' : 'default';
+
+    renderNotifs();
+    renderChat();
+    if (canCreate()) renderAccountList();
+    else accListEl.innerHTML = '';
+  }
+
+  function renderNotifs() {
+    notifListEl.innerHTML = '';
+    if (!STATE.notifs || !STATE.notifs.length) {
+      notifListEl.innerHTML = '<div class="notif-empty">Belum ada notifikasi.</div>';
+      return;
+    }
+    STATE.notifs.slice(0, 10).forEach(n => {
+      const item = document.createElement('div');
+      item.className = 'notif-item';
+      item.innerHTML =
+        '<span class="n-app">' + escapeHtml(n.app || 'APP') + '</span>' +
+        '<span class="n-text">' + escapeHtml(n.text || '') + '</span>';
+      notifListEl.appendChild(item);
+    });
+  }
+
+  function renderChat() {
+    chatLog.innerHTML = '';
+    const myUser = CURRENT_USER ? (CURRENT_USER.username || '').toLowerCase() : '';
+    (STATE.chat || []).forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + ((m.user || '').toLowerCase() === myUser ? 'me' : 'other');
+      div.innerHTML =
+        '<span class="cm-user">' + escapeHtml(m.user || 'anon') + '</span>' +
+        escapeHtml(m.text || '');
+      chatLog.appendChild(div);
+    });
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  function renderAccountList() {
+    accListEl.innerHTML = '';
+    (STATE.accounts || []).forEach(a => {
+      const card = document.createElement('div');
+      card.className = 'acc-card';
+      const usedOther = a.deviceId && a.deviceId !== DEVICE_ID;
+      const statusText = a.deviceId
+        ? (usedOther ? 'DIPAKAI DI PERANGKAT LAIN' : 'DIPAKAI DI PERANGKAT INI')
+        : 'BELUM DIPAKAI';
+      const statusCls = a.deviceId ? 'used' : 'free';
+      const roleCls = (a.role || '').toLowerCase();
+
+      card.innerHTML =
+        '<button class="ac-del" data-username="' + escapeHtml(a.username) + '">HAPUS</button>' +
+        '<div class="ac-top">' +
+          '<div class="ac-user">' + escapeHtml(a.username) + '</div>' +
+          '<div class="ac-role ' + roleCls + '">' + escapeHtml(a.role || 'MEMBER') + '</div>' +
+        '</div>' +
+        '<div class="ac-info">' +
+          'pass: ••••••••<br>' +
+          'expired: ' + escapeHtml(fmtExpired(a)) +
+        '</div>' +
+        '<div class="ac-status ' + statusCls + '">' + statusText + '</div>';
+
+      accListEl.appendChild(card);
+    });
+
+    accListEl.querySelectorAll('.ac-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const u = btn.dataset.username;
+        if (send({ type: 'account_delete', operator: CURRENT_USER.username, username: u })) return;
+        STATE.accounts = STATE.accounts.filter(a => (a.username || '').toLowerCase() !== u.toLowerCase());
+        saveFallbackState();
+        renderAccountList();
+      });
+    });
+  }
+
+  function renderProfile() {
+    if (!CURRENT_USER) return;
+    pfName.textContent = CURRENT_USER.name || CURRENT_USER.username;
+    pfRole.textContent = CURRENT_USER.role || 'MEMBER';
+    if (CURRENT_USER.profileImg) {
+      pfAvatar.innerHTML = '<img src="' + CURRENT_USER.profileImg + '" alt="avatar">';
+    } else {
+      pfAvatar.innerHTML = '<span class="init">' + (CURRENT_USER.name || CURRENT_USER.username || 'U').charAt(0).toUpperCase() + '</span>';
+    }
+    btnCreateAcc.classList.remove('hidden');
+    btnCreateAcc.classList.toggle('member-locked', !canCreate());
+
+    const newRole = $('newRole');
+    if (newRole) {
+      if ((CURRENT_USER.role || '').toUpperCase() === 'RESELLER') {
+        newRole.innerHTML = '<option value="MEMBER">MEMBER</option><option value="RESELLER">RESELLER</option>';
+      } else {
+        newRole.innerHTML = '<option value="MEMBER">MEMBER</option><option value="RESELLER">RESELLER</option><option value="OWNER">OWNER</option>';
+      }
+    }
+  }
+
+  loginBtn.addEventListener('click', () => {
+    const u = userInput.value.trim();
+    const p = passInput.value;
+    if (!u || !p) { loginMsg.textContent = 'USERNAME ATAU PASSWORD SALAH'; return; }
+    loginMsg.textContent = '';
+
+    if (send({ type: 'login', username: u, password: p, deviceId: DEVICE_ID })) return;
+
+    const acc = (STATE.accounts || []).find(a =>
+      (a.username || '').toLowerCase() === u.toLowerCase() &&
+      String(a.password || '').trim() === p.trim());
+    if (!acc) { loginMsg.textContent = 'USERNAME ATAU PASSWORD SALAH'; return; }
+    if (!STATE.apkOn && (acc.role || '').toUpperCase() !== 'OWNER') {
+      blockOverlay.classList.add('show');
+      return;
+    }
+    CURRENT_USER = acc;
+    setSession(acc.username);
+    renderProfile();
+    applyStateToUI();
+    loginPage.classList.add('hide');
+    setTimeout(() => {
+      loginPage.style.display = 'none';
+      mainPage.classList.add('show');
+    }, 300);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && loginPage.style.display !== 'none') loginBtn.click();
+  });
+
+  const topbarMenuBtn = $('topbarMenuBtn');
+  const topbarMenuDrop = $('topbarMenuDrop');
+  topbarMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    topbarMenuDrop.classList.toggle('show');
+  });
+  document.addEventListener('click', (e) => {
+    if (!topbarMenuDrop.contains(e.target) && !topbarMenuBtn.contains(e.target)) {
+      topbarMenuDrop.classList.remove('show');
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', () => {
+    topbarMenuDrop.classList.remove('show');
+    clearSession();
+    CURRENT_USER = null;
+    mainPage.classList.remove('show');
+    loginPage.style.display = 'flex';
+    requestAnimationFrame(() => loginPage.classList.remove('hide'));
+    userInput.value = '';
+    passInput.value = '';
+    loginMsg.textContent = '';
+  });
+
+  apkSwitch.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!isOwner()) return;
+    const next = !STATE.apkOn;
+    if (send({ type: 'state_update', operator: CURRENT_USER.username, patch: { apkOn: next } })) return;
+    STATE.apkOn = next;
+    saveFallbackState();
+    applyStateToUI();
+  });
+
+  topLogo.addEventListener('click', () => {
+    if (!isOwner()) return;
+    logoFileInput.click();
+  });
+  logoFileInput.addEventListener('change', () => {
+    const f = logoFileInput.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (send({ type: 'state_update', operator: CURRENT_USER.username, patch: { logo: reader.result } })) return;
+      STATE.logo = reader.result;
+      saveFallbackState();
+      applyStateToUI();
+      logoFileInput.value = '';
+    };
+    reader.readAsDataURL(f);
+  });
+
+  $('btnExfired').addEventListener('click', () => alert('EXFIRED OWNER PERMANEN'));
+  $('btnWa').addEventListener('click', () => window.open(WA_URL, '_blank'));
+  $('btnTg').addEventListener('click', () => window.open(TG_URL, '_blank'));
+
+  btnCreateAcc.addEventListener('click', () => {
+    if (!CURRENT_USER) return;
+    if (!canCreate()) {
+      accessOverlay.classList.add('show');
+      return;
+    }
+    ownerPanel.classList.toggle('show');
+    if (ownerPanel.classList.contains('show')) renderAccountList();
+  });
+
+  $('accessClose').addEventListener('click', () => accessOverlay.classList.remove('show'));
+
+  $('createAccBtn').addEventListener('click', () => {
+    if (!CURRENT_USER) return;
+    const curRole = (CURRENT_USER.role || 'MEMBER').toUpperCase();
+    if (curRole !== 'OWNER' && curRole !== 'RESELLER') {
+      accessOverlay.classList.add('show'); return;
+    }
+    const u = $('newUsername').value.trim();
+    const p = $('newPassword').value.trim();
+    const role = $('newRole').value;
+    const days = parseInt($('newExpired').value || '0', 10) || 0;
+
+    if (curRole === 'RESELLER' && role === 'OWNER') {
+      alert('RESELLER hanya bisa membuat MEMBER atau RESELLER'); return;
+    }
+    if (u.length < 2) { alert('username minimal 2 karakter'); return; }
+    if (p.length < 4) { alert('password minimal 4 karakter'); return; }
+
+    if (send({ type: 'account_create', operator: CURRENT_USER.username, username: u, password: p, role: role, expiredDays: days })) {
+    } else {
+      if (STATE.accounts.some(a => (a.username || '').toLowerCase() === u.toLowerCase())) {
+        alert('username sudah ada'); return;
+      }
+      STATE.accounts.push({
+        username: u, password: p, name: u, role: role,
+        expiredDays: days,
+        expiredAt: days > 0 ? Date.now() + days * 86400000 : 0,
+        profileImg: '',
+        deviceId: null
+      });
+      saveFallbackState();
+      renderAccountList();
+    }
+
+    $('newUsername').value = '';
+    $('newPassword').value = '';
+    $('newExpired').value = '';
+  });
+
+  saveOwnerInfoBtn.addEventListener('click', () => {
+    if (!isOwner()) return;
+    const v = ownerInfoEdit.value;
+    if (send({ type: 'state_update', operator: CURRENT_USER.username, patch: { ownerInfo: v } })) return;
+    STATE.ownerInfo = v;
+    saveFallbackState();
+    applyStateToUI();
+  });
+
+  const navBtns = document.querySelectorAll('.bottom-nav button');
+  const pages = document.querySelectorAll('.page');
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.page;
+      navBtns.forEach(b => b.classList.toggle('active', b === btn));
+      pages.forEach(p => p.classList.toggle('active', p.id === target));
+    });
+  });
+
+  const clockTime = $('clockTime');
+  const clockDate = $('clockDate');
+  function tickClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    clockTime.textContent = hh + ':' + mm + ':' + ss;
+    clockDate.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  let selectedBug = null;
+  const bugChips = document.querySelectorAll('.bug-chip');
+  bugChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      bugChips.forEach(c => c.classList.remove('selected'));
+      selectedBug = chip.dataset.bug;
+      chip.classList.add('selected');
+    });
+  });
+
+  let selectedSender = null;
+  const senderBtn = $('senderBtn');
+  const senderList = $('senderList');
+  const senderVal = $('senderVal');
+  const senderItems = document.querySelectorAll('.sender-item');
+
+  senderBtn.addEventListener('click', () => senderList.classList.toggle('show'));
+  senderItems.forEach(item => {
+    item.addEventListener('click', () => {
+      senderItems.forEach(s => s.classList.remove('selected'));
+      item.classList.add('selected');
+      selectedSender = item.dataset.sender;
+      senderVal.textContent = selectedSender;
+      senderList.classList.remove('show');
+      if (selectedSender === 'PRIVAT') {
+        pushNotif('SENDER', 'add sender dulu (sender PRIVAT belum tersedia)');
+      } else if (selectedSender === 'GLOBAL') {
+        pushNotif('SENDER', 'sender GLOBAL aktif: 397 sender');
+      }
+    });
+  });
+
+  function pushNotif(app, text) {
+    if (send({ type: 'notif', app, text })) return;
+    STATE.notifs.unshift({ app, text, ts: Date.now() });
+    if (STATE.notifs.length > 30) STATE.notifs.length = 30;
+    saveFallbackState();
+    renderNotifs();
+  }
+
+  const bugOverlay = $('bugOverlay');
+  const boText = $('boText');
+  const boBar = $('boBar');
+  const boClose = $('boClose');
+  boClose.addEventListener('click', () => {
+    bugOverlay.classList.remove('show');
+    boClose.classList.remove('show');
+  });
+
+  $('sendBugBtn').addEventListener('click', () => {
+    const num = $('targetNum').value.trim();
+    if (!num) {
+      boText.textContent = 'Masukkan nomor target dulu.';
+      boBar.style.width = '0%';
+      boClose.classList.add('show');
+      bugOverlay.classList.add('show');
+      return;
+    }
+    if (!selectedBug) {
+      boText.textContent = 'Pilih salah satu bug dulu.';
+      boBar.style.width = '0%';
+      boClose.classList.add('show');
+      bugOverlay.classList.add('show');
+      return;
+    }
+    if (!selectedSender) {
+      boText.textContent = 'Pilih sender dulu (PRIVAT / GLOBAL).';
+      boBar.style.width = '0%';
+      boClose.classList.add('show');
+      bugOverlay.classList.add('show');
+      return;
+    }
+    bugOverlay.classList.add('show');
+    boClose.classList.remove('show');
+    boBar.style.width = '0%';
+    boText.textContent = 'proses... mengirim ' + selectedBug + ' via ' + selectedSender + ' ke +62' + num.replace(/\D/g, '');
+
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct += Math.random() * 15 + 8;
+      if (pct > 100) pct = 100;
+      boBar.style.width = pct + '%';
+      if (pct >= 100) {
+        clearInterval(iv);
+        boText.textContent = 'BUG BERHASIL DIKIRIM ke +62' + num.replace(/\D/g, '') + ' (' + selectedBug + ' · ' + selectedSender + ')';
+        boClose.classList.add('show');
+      }
+    }, 200);
+  });
+
+  function openSub(id) { $(id).classList.add('show'); }
+  function closeSub(id) { $(id).classList.remove('show'); }
+  document.querySelectorAll('.sub-back[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeSub(btn.dataset.close));
+  });
+
+  let selectedPlatform = 'TIKTOK';
+  const platItems = document.querySelectorAll('.plat-item');
+  platItems.forEach(item => {
+    item.addEventListener('click', () => {
+      platItems.forEach(p => p.classList.remove('selected'));
+      item.classList.add('selected');
+      selectedPlatform = item.dataset.platform;
+    });
+  });
+
+  $('openInjectMenu').addEventListener('click', () => openSub('subInject'));
+  $('openBioWaMenu').addEventListener('click', () => openSub('subBioWa'));
+  $('openTopupFF').addEventListener('click', () => {
+    if (navigator.onLine) window.location.href = FF_URL;
+    else offlineOverlay.classList.add('show');
+  });
+  $('offlineRetry').addEventListener('click', () => {
+    if (navigator.onLine) { offlineOverlay.classList.remove('show'); window.location.href = FF_URL; }
+  });
+  $('openChatMenu').addEventListener('click', () => {
+    openSub('subChatGlobal');
+    renderChat();
+  });
+
+  $('btnInfoProfil').addEventListener('click', () => {
+    if (!CURRENT_USER) return;
+    $('infoUsername').textContent = CURRENT_USER.username;
+    $('infoRole').textContent = (CURRENT_USER.role || 'MEMBER').toUpperCase();
+    $('infoExpired').textContent = fmtExpired(CURRENT_USER);
+    $('infoPassword').textContent = '••••••••';
+    $('togglePassBtn').textContent = 'LIHAT';
+    passVisible = false;
+
+    const infoAvatar = $('infoAvatar');
+    if (CURRENT_USER.profileImg) {
+      infoAvatar.innerHTML = '<img src="' + CURRENT_USER.profileImg + '" alt="avatar">';
+    } else {
+      infoAvatar.innerHTML = '<span class="init">' + (CURRENT_USER.name || CURRENT_USER.username || 'U').charAt(0).toUpperCase() + '</span>';
+    }
+    openSub('subInfoProfil');
+  });
+
+  let passVisible = false;
+  $('togglePassBtn').addEventListener('click', () => {
+    if (!CURRENT_USER) return;
+    passVisible = !passVisible;
+    const acc = STATE.accounts.find(a => (a.username || '').toLowerCase() === (CURRENT_USER.username || '').toLowerCase());
+    const realPass = acc && acc.password ? acc.password : '••••••••';
+    $('infoPassword').textContent = passVisible ? realPass : '••••••••';
+    $('togglePassBtn').textContent = passVisible ? 'SEMBUNYIKAN' : 'LIHAT';
+  });
+
+  $('startInjectBtn').addEventListener('click', () => {
+    const platform = selectedPlatform;
+    const target = $('sosTarget').value.trim();
+    const followersRaw = $('sosFollowers').value.trim();
+    const followers = parseInt(followersRaw, 10);
+    if (!target) { alert('masukkan target/tautan dulu'); return; }
+    if (!followersRaw || isNaN(followers) || followers <= 0) { alert('jumlah follower harus angka > 0'); return; }
+
+    const platMap = {
+      TIKTOK: { label: 'TIKTOK', ico: 'T' },
+      IG: { label: 'INSTAGRAM', ico: 'I' },
+      WA_CHANNEL: { label: 'SALURAN WHATSAPP', ico: 'W' }
+    };
+    const p = platMap[platform] || { label: platform, ico: '?' };
+    $('injectIco').textContent = p.ico;
+    $('injectType').textContent = p.label;
+    $('injectTarget').textContent = target;
+    $('injectFollowers').textContent = '0';
+    $('injectBar').style.width = '0%';
+    $('injectStatus').textContent = 'proses suntik...';
+
+    $('injectResultPage').classList.add('show');
+
+    let current = 0;
+    const step = Math.max(1, Math.floor(followers / 40));
+    const iv = setInterval(() => {
+      current += step;
+      if (current >= followers) {
+        current = followers;
+        clearInterval(iv);
+        $('injectStatus').textContent = 'selesai — ' + followers.toLocaleString('id-ID') + ' follower masuk';
+        $('injectBar').style.width = '100%';
+      } else {
+        $('injectBar').style.width = ((current / followers) * 100) + '%';
+        $('injectStatus').textContent = 'proses... ' + current.toLocaleString('id-ID') + ' / ' + followers.toLocaleString('id-ID');
+      }
+      $('injectFollowers').textContent = current.toLocaleString('id-ID');
+    }, 120);
+  });
+
+  $('injectBackBtn').addEventListener('click', () => {
+    $('injectResultPage').classList.remove('show');
+  });
+
+  const bioResult = $('bioResult');
+  $('checkBioBtn').addEventListener('click', () => {
+    const raw = $('waNumber').value.trim();
+    const num = raw.replace(/\D/g, '');
+    bioResult.classList.remove('err');
+    if (num.length < 9) {
+      bioResult.className = 'bio-result show err';
+      bioResult.textContent = 'Nomor tidak valid.';
+      return;
+    }
+    bioResult.className = 'bio-result show';
+    bioResult.textContent = 'mengecek bio...';
+    setTimeout(() => {
+      bioResult.textContent =
+        'Nomor: +62' + num.replace(/^0+/, '') + '\n' +
+        'Nama: -\n' +
+        'Bio: tidak tersedia (butuh backend WhatsApp)\n' +
+        'Status: terdaftar';
+    }, 800);
+  });
+
+  chatSendBtn.addEventListener('click', () => {
+    const text = chatInput.value.trim();
+    if (!text || !CURRENT_USER) return;
+    if (send({ type: 'chat', user: CURRENT_USER.username, text })) {
+    } else {
+      STATE.chat.push({ user: CURRENT_USER.username, text, ts: Date.now() });
+      if (STATE.chat.length > 200) STATE.chat.shift();
+      saveFallbackState();
+      renderChat();
+    }
+    chatInput.value = '';
+  });
+  chatInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') chatSendBtn.click();
+  });
+
+  const changePassModal = $('changePassModal');
+  $('openChangePassBtn').addEventListener('click', () => {
+    topbarMenuDrop.classList.remove('show');
+    if (!CURRENT_USER) return;
+    $('cpUsername').value = CURRENT_USER.username;
+    $('cpOld').value = '';
+    $('cpNew').value = '';
+    $('cpRepeat').value = '';
+    $('cpMsg').textContent = '';
+    changePassModal.classList.add('show');
+  });
+  $('cpCancel').addEventListener('click', () => changePassModal.classList.remove('show'));
+  $('cpSave').addEventListener('click', () => {
+    if (!CURRENT_USER) return;
+    const oldP = $('cpOld').value.trim();
+    const newP = $('cpNew').value.trim();
+    const rep = $('cpRepeat').value.trim();
+    if (newP.length < 4) { $('cpMsg').textContent = 'PASSWORD BARU MIN 4 KARAKTER'; return; }
+    if (newP !== rep) { $('cpMsg').textContent = 'ULANGI PASSWORD TIDAK SAMA'; return; }
+
+    if (send({ type: 'account_update', operator: CURRENT_USER.username, username: CURRENT_USER.username, oldPassword: oldP, password: newP })) {
+      $('cpMsg').textContent = 'PASSWORD BERHASIL DIUBAH';
+      setTimeout(() => changePassModal.classList.remove('show'), 900);
+    } else {
+      const acc = STATE.accounts.find(a => (a.username || '').toLowerCase() === CURRENT_USER.username.toLowerCase());
+      if (!acc || String(acc.password || '').trim() !== oldP) {
+        $('cpMsg').textContent = 'PASSWORD LAMA SALAH'; return;
+      }
+      acc.password = newP;
+      saveFallbackState();
+      $('cpMsg').textContent = 'PASSWORD BERHASIL DIUBAH';
+      setTimeout(() => changePassModal.classList.remove('show'), 900);
+    }
+  });
+
+  const profileModal = $('profileModal');
+  $('openProfileBtn').addEventListener('click', () => {
+    topbarMenuDrop.classList.remove('show');
+    if (!CURRENT_USER) return;
+    $('modalName').textContent = CURRENT_USER.name || CURRENT_USER.username;
+    $('modalRole').textContent = CURRENT_USER.role || 'MEMBER';
+    if (CURRENT_USER.profileImg) {
+      $('modalAvatar').innerHTML = '<img src="' + CURRENT_USER.profileImg + '" alt="avatar">';
+    } else {
+      $('modalAvatar').innerHTML = '<span class="init">' + (CURRENT_USER.name || CURRENT_USER.username || 'U').charAt(0).toUpperCase() + '</span>';
+    }
+    profileModal.classList.add('show');
+  });
+  $('closeProfileBtn').addEventListener('click', () => profileModal.classList.remove('show'));
+  $('uploadAvatarBtn').addEventListener('click', () => $('profileFileInput').click());
+  $('profileFileInput').addEventListener('change', () => {
+    const f = $('profileFileInput').files[0];
+    if (!f || !CURRENT_USER) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      send({ type: 'account_update', operator: CURRENT_USER.username, username: CURRENT_USER.username, profileImg: reader.result });
+      CURRENT_USER.profileImg = reader.result;
+      $('modalAvatar').innerHTML = '<img src="' + reader.result + '" alt="avatar">';
+      renderProfile();
+      $('profileFileInput').value = '';
+    };
+    reader.readAsDataURL(f);
+  });
+
+  const sess = getSession();
+  if (sess && sess.username) {
+    const acc = (STATE.accounts || []).find(a =>
+      (a.username || '').toLowerCase() === sess.username.toLowerCase());
+    if (acc) {
+      CURRENT_USER = acc;
+      renderProfile();
+      applyStateToUI();
+      loginPage.style.display = 'none';
+      mainPage.classList.add('show');
+    }
+  } else {
+    loginPage.style.display = 'flex';
+  }
+
+  connectWS();
+
+})();
+</script>
+</body>
+</html>
